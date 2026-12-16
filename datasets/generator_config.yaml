@@ -1,0 +1,79 @@
+# ERP + HR synthetic source generator (Phase 1). This file is the only home of these values (01-sources.md).
+# Same seed + same file + same EDW master files = byte-identical API stores (ERP-DEC-09, EDW DEC-23).
+seed: 20262
+
+fiscal_year:
+  name: "FY2025-26"
+  first_day: 2025-07-01
+  last_day: 2026-06-30
+  first_pay_period_end: 2025-07-04   # a Friday; 26 biweekly periods, pay date = period end + 7 days
+  pay_periods: 26
+  pay_lag_days: 7
+
+cost_centers:
+  district:                          # code: [name, job family of its staff, staff count]
+    CC-ADM: [Administration, District Administration, 12]
+    CC-TRN: [Transportation, District Operations, 12]
+    CC-FAC: [Facilities, District Operations, 10]
+    CC-TEC: [Technology, District Administration, 8]
+    CC-FSV: [Food Services, District Operations, 10]
+    CC-SPS: [Special Education Services, District Administration, 8]
+
+segments:
+  funds: {"100": General Fund, "200": Special Revenue, "300": Food Service}
+  functions: {"0000": Balance Sheet, "1000": Instruction, "2100": Student Support, "2200": Instructional Staff Support,
+              "2300": General Administration, "2400": School Administration, "2500": Central Services,
+              "2600": Operations and Maintenance, "2700": Transportation, "3100": Food Services}
+  objects: {"100": Salaries, "200": Benefits, "300": Professional Services, "400": Property Services,
+            "500": Other Services, "600": Supplies, "700": Equipment,
+            "B101": Cash, "B421": Accounts Payable, "B461": Accrued Salaries}
+
+staffing:
+  school_support_per_school: 8
+  assistant_principal_levels: [Middle, High]
+  salary_ranges:                     # annual, rounded to 100
+    Teacher: [45000, 85000]
+    Principal: [110000, 140000]
+    Assistant Principal: [90000, 110000]
+    School Support: [30000, 50000]
+    District Administration: [60000, 120000]
+    District Operations: [35000, 65000]
+  benefits_rate: 0.28
+  stipend_share: 0.10                # share of teachers paid a stipend in a pay period
+  stipend_range: [100, 600]
+  overtime_share: 0.30               # share of District Operations staff paid overtime in a pay period
+  overtime_range: [50, 400]
+  change_window: [2025-09-01, 2026-05-15]
+  scd2_rates: {SCD2_JOB_CHANGE: 0.02, SCD2_TRANSFER: 0.02, SCD2_FTE_CHANGE: 0.02, SCD2_TERMINATION: 0.01}
+
+payables:
+  suppliers: 150
+  invoices: 3000
+  lines_per_invoice: [1, 4]
+  line_amount: [50, 20000]
+  credit_memo_share: 0.03
+  late_suppliers: 5                  # LATE_ARRIVING_DIM: their records arrive 10 days after their first invoice
+
+manual_journals:
+  count: 600
+  lines: [2, 4]
+  amount: [100, 15000]
+
+budgets:
+  band: [0.97, 1.10]                 # budget = planned monthly actual x a factor in this band
+  revision_share: 0.03
+  revision_date: 2026-01-15
+
+defects:                             # 01-sources.md § 4; one defect per row at most (ERP-DEC-17)
+  DUPLICATE: 0.005
+  MISSING_MANDATORY: 0.003
+  INVALID_CODE: 0.003
+  ORPHAN_ID: 0.002
+  UNBALANCED_JOURNAL: 5
+  LATE_ARRIVING_FACT: 0.02
+  CROSSWALK_MISSING: 3
+  CROSSWALK_UNKNOWN: 2
+  CROSSWALK_DUPLICATE: 2
+  PAYROLL_GL_MISMATCH: 2
+
+volume_cap: 100000                   # the generator fails if any resource store would exceed this many rows
