@@ -1,6 +1,6 @@
 # 04 · Test plan
 
-Status: **Phase 0 draft, 2026-12-15. Waiting for the Phase 0 gate.** The Definition-of-done wording in § 3 includes the amendments proposed with D10 and D11.
+Status: **Phase 0, approved 2026-12-15.** The Definition-of-done wording in § 3 includes amendments A-03 and A-04.
 
 ## 1. How tests are built
 
@@ -56,7 +56,7 @@ What's specific to this project:
 
 ## 3. Definition of done → proof
 
-| # | Definition of done (brief §10, with proposed amendments) | Proved in | By |
+| # | Definition of done (brief §10, with amendments A-03, A-04) | Proved in | By |
 |---|---|---|---|
 | 1 | Design documents and settled decisions are approved | Phase 0 | Kartz's approval at the gate |
 | 2 | Generator and mock APIs give the same output from the same seed; manifest written | Phase 1 | `test_seed_determinism`, `test_manifest_complete` |

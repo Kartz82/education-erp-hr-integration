@@ -1,6 +1,6 @@
 # 00 · Architecture overview
 
-Status: **Phase 0 draft, 2026-12-15. Waiting for the Phase 0 gate.**
+Status: **Phase 0, approved 2026-12-15.**
 
 ERP + HR integration is a sub-project of EDW (the Education Enterprise Data Warehouse, `Kartz82/enterprise-education-data-warehouse`). It takes finance and HR data from a simulated Oracle-Fusion-style API into the same SQL Server database as EDW, joined on EDW's school and date dimensions, without changing EDW.
 
@@ -13,10 +13,11 @@ This folder holds the Phase 0 design. Each fact lives in one file, and the other
 | `02-data-model.md` | Every table in the five `erp_*` schemas, star schema, keys, indexes, sensitive data |
 | `03-etl.md` | Step order, runner, incremental loads, restart, data quality, reconciliation, Windows |
 | `04-test-plan.md` | Tests, and the phase that proves each Definition-of-done item |
-| `../documentation/decisions.md` | Open decisions (D1–D12) and every design decision (ERP-DEC-##) |
-| `../documentation/amendments.md` | Changes to the brief, once approved. **They override it.** (Created at the gate.) |
+| `../documentation/decisions.md` | Gate decisions D1–D12 and every design decision (ERP-DEC-##) |
+| `../documentation/amendments.md` | Changes to the brief. **They override it.** |
+| `../documentation/roadmap.md` | Phases and dates, with the Mac and Windows tracks kept apart |
 
-Open decisions are listed once, at the top of `decisions.md`. These files are written against each one's recommended option.
+The gate decisions (D1–D12) are listed once, at the top of `decisions.md`.
 
 ## 1. Architecture
 
@@ -83,7 +84,7 @@ Every tool is free (brief §3 rule 1).
 
 | Step | Tool | Runs on |
 |---|---|---|
-| Generate synthetic ERP and HR data and the defect manifest | Python generator (reads EDW's master files, D12) | Cloud → Mac check; Windows for Phase 6 |
+| Generate synthetic ERP and HR data and the defect manifest | Python generator (reads EDW's master files, D12) | Cloud, checked on the Mac (A-06); Windows for Phase 6 |
 | Serve the mock Financials and HCM APIs | FastAPI (one app, two path prefixes) | Same |
 | Extract API pages into `erp_raw` | Python loaders | Both (on Windows, SSIS calls the same scripts) |
 | `erp_raw` → `erp_stg`, DQ rules, quarantine | T-SQL procs | Both |
@@ -93,7 +94,7 @@ Every tool is free (brief §3 rule 1).
 
 - **Where builds run and who pushes:** D8. Until then nothing is pushed.
 - **Split:** about 90% Mac/cloud, 10% Windows (brief §4). Code moves through GitHub only.
-- **Reaching Windows:** D11. With its recommendation, nothing travels but code: Phase 6 deploys into the `EduDW` that EDW Phase 9 restored, rebuilds from the seed and compares with a proof file.
+- **Reaching Windows:** D11. Nothing travels but code: Phase 6 deploys into the `EduDW` that EDW Phase 9 restored, rebuilds from the seed and compares with a proof file.
 - **When:** D9.
 
 ## 4. Repository layout
@@ -120,7 +121,7 @@ education-erp-hr-integration/
 └── README.md
 ```
 
-No `docker-compose.yml`: the brief's layout lists one, but this project uses EDW's running container, so a second one would start a second SQL Server. `make up` here calls EDW's `docker compose up` through `EDW_REPO_DIR` (ERP-DEC-11; proposed amendment in `decisions.md`).
+No `docker-compose.yml`: the brief's layout lists one, but this project uses EDW's running container, so a second one would start a second SQL Server. `make up` here calls EDW's `docker compose up` through `EDW_REPO_DIR` (ERP-DEC-11, amendment A-05).
 
 ## 5. What to defend in an interview
 

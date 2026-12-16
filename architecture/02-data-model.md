@@ -1,6 +1,6 @@
 # 02 · Data model
 
-Status: **Phase 0 draft, 2026-12-15. Waiting for the Phase 0 gate.** Written against the recommended options of D3, D4, D5 and D10.
+Status: **Phase 0, approved 2026-12-15.** Follows D3, D4, D5 and D10.
 
 Database: EDW's `EduDW` (D4). Five new schemas, named by ERP-DEC-01. Naming follows EDW: PascalCase, schema-qualified names, `pk_` / `fk_` / `ix_` / `uq_` / `ck_` prefixes, one `usp_` proc per file. EDW's own objects are referenced, never changed.
 

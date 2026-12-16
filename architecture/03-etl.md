@@ -1,6 +1,6 @@
 # 03 · ETL design
 
-Status: **Phase 0 draft, 2026-12-15. Waiting for the Phase 0 gate.** Written against the recommended options of D5, D7, D10 and D11.
+Status: **Phase 0, approved 2026-12-15.** Follows D5, D7, D10 and D11.
 
 The patterns are EDW's (EDW `03-etl.md`): a step catalog, restart in the data, raw as the replay layer, rules in strict order, reconciliation as an equation. This file states only what differs or is new.
 
