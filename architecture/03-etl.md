@@ -1,6 +1,6 @@
 # 03 · ETL design
 
-Status: **Phase 0, approved 2026-12-15.** Follows D5, D7, D10 and D11.
+Status: **Phase 0, approved 2026-12-15. Phases 1–5 built and tested the same day** (reports in `../documentation/reports/`). Follows D5, D7, D10 and D11.
 
 The patterns are EDW's (EDW `03-etl.md`): a step catalog, restart in the data, raw as the replay layer, rules in strict order, reconciliation as an equation. This file states only what differs or is new.
 
@@ -46,7 +46,7 @@ The batch rules are EDW's (EDW `03-etl.md` § 3), applied to `erp_etl.BatchRun` 
 |---|---|
 | API extract | One transaction per resource: delete this batch's raw rows and page-manifest rows for the resource, insert every page, write a page-manifest row per page, move the watermark, commit. The watermark never moves without the rows. |
 | `erp_stg` procs | Delete this batch's `erp_dq.Quarantine` and `erp_dq.RuleResult` rows for the entity's rules, re-evaluate, MERGE on the natural key |
-| `erp_dw` procs | MERGE on the natural key or grain. SCD2 inserts a version only when `RowHash` differs from the version before it. `FactPayroll` and `FactStaffing` recompute every grain row touched by the batch's source rows. |
+| `erp_dw` procs | MERGE on the natural key or grain. SCD2 inserts a version only when `RowHash` differs from the version before it. `FactPayroll` and `FactStaffing` are derived summaries, recomputed whole and MERGEd with deletes (ERP-DEC-21). |
 | Re-keying (560, 570) | Updates only rows whose key is wrong; a second run finds none |
 | Every proc | `TRY…CATCH` with `THROW`, one transaction around the writes |
 
@@ -60,7 +60,7 @@ The batch rules are EDW's (EDW `03-etl.md` § 3), applied to `erp_etl.BatchRun` 
 
 ## 5. Data quality
 
-Rules are set-based inside each `erp_stg` proc and listed in `erp_dq.Rule` (EDW DEC-08). Severities and dispositions are EDW's: **Reject** (quarantined, not loaded), **Flag** (loaded, counted), **UnknownMember** (loaded with `-1`, copied to quarantine, re-keyed or reported as an orphan). A row is quarantined once, under the first rule it fails, in the order of this table.
+Rules are set-based inside each `erp_stg` proc and listed in `erp_dq.Rule` (EDW DEC-08); both are generated from one spec (ERP-DEC-19), 54 rules in all. Severities and dispositions are EDW's: **Reject** (quarantined, not loaded), **Flag** (loaded, counted), **UnknownMember** (loaded with `-1`, copied to quarantine, re-keyed or reported as an orphan). A row is quarantined once, under the first rule it fails, in the order of this table.
 
 Entity codes: `CC` cost centers, `ACC` account combinations, `SUP` suppliers, `POS` positions, `WKR` workers, `XID` external identifiers, `ASG` assignments, `BUD` budget lines, `JNL` journal lines, `INV` invoices, `INL` invoice lines, `PAY` payroll results.
 
@@ -70,11 +70,11 @@ Entity codes: `CC` cost centers, `ACC` account combinations, `SUP` suppliers, `P
 | 2 | `<ENT>_TYPE_CAST` (an amount, date or FTE that doesn't convert) | Validity | Reject | Part of `INVALID_CODE` |
 | 3 | `ACC_INVALID_SEGMENT`, `ASG_INVALID_FTE`, `ASG_INVALID_STATUS`, `PAY_INVALID_EARNING_TYPE`, `INV_NEGATIVE_STANDARD`, `<ENT>_DATE_OUTSIDE_FY` | Validity | Reject | `INVALID_CODE` |
 | 4 | `<ENT>_DUPLICATE` (same key and same payload in a batch; lowest `RawRowID` kept) | Uniqueness | Reject | `DUPLICATE` |
-| 5 | `JNL_UNBALANCED` (a journal's accepted lines don't net to zero; every line of it) | Validity | Reject | `UNBALANCED_JOURNAL` |
-| 6 | `JNL_HEADER_REJECTED`, `INL_HEADER_REJECTED` (another line or the invoice header was rejected) | Validity | Reject | Follow-on rows of the above (ERP-DEC-14) |
+| 5 | `JNL_HEADER_REJECTED`, `INL_HEADER_REJECTED` (another line of the journal or invoice, or the invoice header, was rejected by rules 1–3) | Validity | Reject | Follow-on rows of rejected lines and headers (ERP-DEC-14) |
+| 6 | `JNL_UNBALANCED` (a journal whose remaining lines don't net to zero; every line of it) | Validity | Reject | `UNBALANCED_JOURNAL` |
 | 7 | `XID_UNKNOWN_TEACHER` (`SIS_STAFF_ID` not in `dw.DimTeacher`), `XID_DUPLICATE_TEACHER` (two workers, one `TeacherID`: both rejected) | Referential / Uniqueness | Reject (the worker loads with `TeacherID` NULL) | `CROSSWALK_UNKNOWN`, `CROSSWALK_DUPLICATE` |
 | 8 | `BUD_UNKNOWN_ACCOUNT`, `JNL_UNKNOWN_ACCOUNT`, `INL_UNKNOWN_ACCOUNT`, `INV_UNKNOWN_SUPPLIER`, `PAY_UNKNOWN_WORKER`, `ASG_UNKNOWN_COST_CENTER`, `<ENT>_UNKNOWN_SCHOOL` (school cost center, no `DimSchool` version on the date) | Referential | UnknownMember | `ORPHAN_ID`, `LATE_ARRIVING_DIM` |
-| 9 | `WKR_MISSING_CROSSWALK` (a `Teacher` job-family worker with no `SIS_STAFF_ID`) | Completeness | Flag | `CROSSWALK_MISSING` |
+| 9 | `WKR_MISSING_CROSSWALK` (a `Teacher` job-family worker for whom no `SIS_STAFF_ID` was ever received, ERP-DEC-20) | Completeness | Flag | `CROSSWALK_MISSING` |
 | 10 | `JNL_LATE_ADJUSTMENT` (`LastUpdateDate` more than 3 days after `AccountingDate`; sets `IsLateAdjustment`) | Timeliness | Flag | `LATE_ARRIVING_FACT` |
 
 - **Orphans:** an `UnknownMember` row still at `-1` after **10 weekdays** (from `dw.DimDate.IsWeekend`) is reported as `Orphan`. EDW counts school days (EDW DEC-29); finance runs through the summer, so weekdays fit better.
@@ -99,7 +99,7 @@ Journal amounts are reconciled as gross (debits + credits), since a balanced jou
 | Check | Rule | On failure |
 |---|---|---|
 | `JOURNAL_BALANCE` | Every journal in `FactGLLine` has debits = credits | **Fails the batch**: unbalanced journals were rejected in § 5, so this is a bug |
-| `PAYROLL_GL_TIE` | For each pay period and cost center: accepted pay results = expense lines of the `Payroll` journal | Reported with the difference; the batch still succeeds |
+| `PAYROLL_GL_TIE` | For each payment date and cost center: accepted pay results = expense lines of the `Payroll` journal. `Pass` when equal; `Explained` when the gap is exactly the pay results held in quarantine (duplicates excluded) | `Fail` rows are reported with the difference; the batch still succeeds |
 
 ## 7. Windows (D7, D11)
 

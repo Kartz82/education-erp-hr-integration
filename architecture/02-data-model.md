@@ -1,6 +1,6 @@
 # 02 · Data model
 
-Status: **Phase 0, approved 2026-12-15.** Follows D3, D4, D5 and D10.
+Status: **Phase 0, approved 2026-12-15. Phases 1–5 built and tested the same day** (reports in `../documentation/reports/`). Follows D3, D4, D5 and D10.
 
 Database: EDW's `EduDW` (D4). Five new schemas, named by ERP-DEC-01. Naming follows EDW: PascalCase, schema-qualified names, `pk_` / `fk_` / `ix_` / `uq_` / `ck_` prefixes, one `usp_` proc per file. EDW's own objects are referenced, never changed.
 
@@ -34,7 +34,7 @@ No constraints besides the primary key. Index `ix_erp_raw_<Table>_BatchID`: ever
 | `erp_stg.InvoiceLine` | `InvoiceId, LineNumber` | One row per line |
 | `erp_stg.PayrollResult` | `ResultId` | One row per result. Holds individual pay. |
 
-Every table also has `RowHash binary(32)` (SHA-256 over the tracked fields), `LastUpdateDate`, `BatchID` and `RawRowID`.
+Every table also has `LastUpdateDate`, `BatchID` and `RawRowID`; the dimension-like ones (cost centers, accounts, suppliers, positions, workers, identifiers, assignments) also have `RowHash binary(32)`, SHA-256 over the tracked fields. The tables and procs are generated from one spec (ERP-DEC-19).
 
 Types: IDs and codes `varchar(20)`; amounts `decimal(14,2)`; `FTE decimal(3,2)`; dates `date`; `LastUpdateDate datetime2(3)`.
 
@@ -67,7 +67,7 @@ erDiagram
 
 ### 3.1 Dimensions
 
-Every ERP dimension has an unknown member, key `-1`, inserted by `sql/00_setup` (EDW pattern). Facts never hold a NULL foreign key.
+Every ERP dimension has an unknown member, key `-1`, inserted by `sql/warehouse/03_unknown_members.sql` (EDW pattern). Facts never hold a NULL foreign key. Segment names come from the reference table `erp_dw.AccountSegment` (`sql/seed/03_segments.sql`).
 
 | Table | Type | Columns |
 |---|---|---|
@@ -97,7 +97,7 @@ All facts also carry `InsertedBatchID` and `UpdatedBatchID`.
 
 How the keys are found:
 
-- **`SchoolKey`:** through the row's cost center. For a `School` cost center, the `dw.DimSchool` version whose `ValidFrom ≤ fact date < ValidTo`; if none, `-1` and an `UnknownMember` rule. For a `District` cost center, `-1` by design (D10); `DimCostCenter.CostCenterType` tells the two apart.
+- **`SchoolKey`:** through the row's cost center, by `erp_dw.fnSchoolKey`. For a `School` cost center, the `dw.DimSchool` version whose `ValidFrom ≤ fact date < ValidTo`; for a date before the school's first version, that first version (ERP-DEC-15); `-1` only if the school has no version (`CC_UNKNOWN_SCHOOL`). For a `District` cost center, `-1` by design (D10); `DimCostCenter.CostCenterType` tells the two apart.
 - **`CostCenterKey`:** the account combination's cost center for finance facts, the assignment's for HR facts.
 - **`AccountKey`, `SupplierKey`, `PositionKey`:** current Type 1 rows.
 - **`WorkerKey`:** the `DimWorker` version valid on the fact date.
@@ -153,7 +153,7 @@ The same design as EDW's `etl` (EDW `02-data-model.md` § 4), in its own schema,
 
 ## 5. `erp_dq`: data quality (D5)
 
-`erp_dq.Rule`, `erp_dq.RuleResult` and `erp_dq.Quarantine`, with EDW's columns, including `Precedence`, `RecordDate` and the four dispositions (`Rejected`, `LoadedAsUnknown`, `Resolved`, `Orphan`). One addition: `erp_dq.Quarantine.Amount decimal(14,2)`, the money a quarantined row held, so the amount reconciliation can add it back. The rule list is in `03-etl.md` § 5.
+`erp_dq.Rule`, `erp_dq.RuleResult` and `erp_dq.Quarantine`, with EDW's columns, including `Precedence`, `RecordDate` and the four dispositions (`Rejected`, `LoadedAsUnknown`, `Resolved`, `Orphan`). Two additions: `erp_dq.Quarantine.Amount decimal(14,2)`, the money a quarantined row held, so the amount reconciliation and the tie-out can add it back; and `SourceId`, the row's source Id (ERP-DEC-16). The rule list is in `03-etl.md` § 5.
 
 Power BI's data-quality page reads EDW's `dq` and this `erp_dq` as one union; both have the same columns apart from `Amount`.
 

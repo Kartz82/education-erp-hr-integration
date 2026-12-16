@@ -1,6 +1,6 @@
 # 00 · Architecture overview
 
-Status: **Phase 0, approved 2026-12-15.**
+Status: **Phase 0, approved 2026-12-15. Phases 1–5 built and tested the same day** (reports in `../documentation/reports/`).
 
 ERP + HR integration is a sub-project of EDW (the Education Enterprise Data Warehouse, `Kartz82/enterprise-education-data-warehouse`). It takes finance and HR data from a simulated Oracle-Fusion-style API into the same SQL Server database as EDW, joined on EDW's school and date dimensions, without changing EDW.
 

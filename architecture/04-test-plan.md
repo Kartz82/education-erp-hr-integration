@@ -1,6 +1,6 @@
 # 04 · Test plan
 
-Status: **Phase 0, approved 2026-12-15.** The Definition-of-done wording in § 3 includes amendments A-03 and A-04.
+Status: **Phase 0, approved 2026-12-15. Phases 1–5 built and tested the same day** (reports in `../documentation/reports/`). The Definition-of-done wording in § 3 includes amendments A-03 and A-04.
 
 ## 1. How tests are built
 
@@ -33,7 +33,7 @@ What's specific to this project:
 | 2 | `test_count_mismatch_fails` | A page missing one row, or a total that changes mid-extract, fails the step and leaves no raw rows and no watermark move |
 | 2 | `test_extract_rerun_same_batch` | Extracting twice in one batch leaves one copy in `erp_raw` (DoD 3) |
 | 2 | `test_source_to_raw` | `totalResults` = raw rows, per resource |
-| 3 | `test_each_rule` | A fixture with one bad row per rule quarantines exactly that row, under that rule |
+| 3 | `test_unplanted_rules` | A crafted raw row for each rule the generator never plants is quarantined under exactly that rule; every planted rule is covered by `test_defects_match_manifest` |
 | 3 | `test_defects_match_manifest` | Quarantined keys equal the manifest's keys for `MISSING_MANDATORY`, `INVALID_CODE`, `DUPLICATE`, `UNBALANCED_JOURNAL`, `CROSSWALK_UNKNOWN`, `CROSSWALK_DUPLICATE` and `ORPHAN_ID` (as orphans after the grace period); the only other quarantined rows are `*_HEADER_REJECTED` siblings of those (ERP-DEC-14); `CROSSWALK_MISSING` and `LATE_ARRIVING_FACT` are counted as flags (DoD 4) |
 | 3 | `test_raw_to_stg` | Rows and amounts: raw = accepted + quarantined, per entity |
 | 4 | `test_scd2_worker_history` | Each `scd2_changes` entry has a `DimWorker` version starting on its date; the previous one ends that date; one current version per worker; no overlaps |
