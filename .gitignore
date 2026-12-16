@@ -7,7 +7,6 @@ documentation/private/
 # Generated data (the generator recreates it from datasets/generator_config.yaml)
 datasets/api/
 datasets/defect_manifest.json
-datasets/proof/
 
 # Python
 __pycache__/

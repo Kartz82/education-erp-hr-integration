@@ -64,8 +64,9 @@ def test_rerun_stg_proc_is_idempotent(loaded):
     s, b = loaded["settings"], loaded["batch"]
     before = query(s, "SELECT COUNT(*), CHECKSUM_AGG(CHECKSUM(SourceId, RuleCode, Disposition)) FROM erp_dq.Quarantine")[0]
     stg = query(s, "SELECT COUNT(*), CHECKSUM_AGG(CHECKSUM(JeLineId, EnteredDr, EnteredCr)) FROM erp_stg.JournalLine")[0]
-    with connect(s, autocommit=True) as c:
+    with connect(s, autocommit=True) as c:  # a rerun re-evaluates the rules, then step 560 ages unknowns again (EDW DEC-32)
         c.cursor().execute("EXEC erp_stg.usp_LoadJournalLine @BatchID = ?;", b).fetchall()
+        c.cursor().execute("EXEC erp_dw.usp_ResolveLateArrivingKeys @BatchID = ?;", b).fetchall()
     assert query(s, "SELECT COUNT(*), CHECKSUM_AGG(CHECKSUM(SourceId, RuleCode, Disposition)) FROM erp_dq.Quarantine")[0] == before
     assert query(s, "SELECT COUNT(*), CHECKSUM_AGG(CHECKSUM(JeLineId, EnteredDr, EnteredCr)) FROM erp_stg.JournalLine")[0] == stg
 

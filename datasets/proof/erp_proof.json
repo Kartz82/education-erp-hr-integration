@@ -1,0 +1,120 @@
+{
+ "seed": 20262,
+ "config_hash": "8ae21fc57944ffc7e10cb4b2b3df5ce791a1ac86218f8f3bf2a6df3bfeac3c3e",
+ "edw_files_hash": "ceaa0997ebca86e12d169182dd1ec5e57e97443b28c38d609ff6aeddbf0b389a",
+ "edw_pin": {
+  "freeze_sha256": "1e0dd876d9079d901d58b08dd5fca1f9dda767b33e4c831acddeafc8887b9b21",
+  "commit": "bb5bcf0"
+ },
+ "batches": [
+  [
+   "Full",
+   "2026-06-30",
+   "Succeeded"
+  ]
+ ],
+ "tables": {
+  "DimCostCenter": {
+   "rows": 17,
+   "sha256": "19f9c6a5b67a9ad7318d794fd81167f53219dd3072dfed1b5cd6fa9585ab8c1b"
+  },
+  "DimAccount": {
+   "rows": 155,
+   "sha256": "999c71ade8ab91cec08d3f0bd70521bc7ff6625e78b53826ac9a56be93deb0b6"
+  },
+  "DimSupplier": {
+   "rows": 151,
+   "sha256": "1e987ae73c4114fada91d02ea4222fdc7e646a708d3f5566461619f150f08a35"
+  },
+  "DimPosition": {
+   "rows": 425,
+   "sha256": "e36c3f39a5031b983ef8d10677741cc9443e4cbd343d764c28b44d10c07b6539"
+  },
+  "DimWorker": {
+   "rows": 437,
+   "sha256": "e7d0efdcc6489175ab002770ffd331ab1f83a89db01b437e94a2067253fa453b"
+  },
+  "FactBudget": {
+   "rows": 1729,
+   "sha256": "0570920b29fd2914e34321f54e31284579813b7e2fb45c37b105feab4895b0fa"
+  },
+  "FactGLLine": {
+   "rows": 14261,
+   "sha256": "14c1806d8ffc987122e2994fe3f6abadf01babeaf12dd312ec7995a769e4585c"
+  },
+  "FactInvoiceLine": {
+   "rows": 7250,
+   "sha256": "dadddd27b0211abc3c0f17377a20e57d12e6ac154e2731db83072f505e0803c3"
+  },
+  "FactPayroll": {
+   "rows": 2432,
+   "sha256": "f7e2a9ba58ac3f6ec346bbfacade85e3586771c0359dc8c2ba7ab713052b7229"
+  },
+  "FactStaffing": {
+   "rows": 4836,
+   "sha256": "a36eb3078c591354d0393f6e5ce830089a739d2220a68723193c066c74f8e8b2"
+  }
+ },
+ "reconciliation": {
+  "AccountCombination": {
+   "rows": 154,
+   "quarantined": 3,
+   "amount": null
+  },
+  "Assignment": {
+   "rows": 436,
+   "quarantined": 4,
+   "amount": null
+  },
+  "BudgetLine": {
+   "rows": 1729,
+   "quarantined": 11,
+   "amount": "107899500.00"
+  },
+  "CostCenter": {
+   "rows": 16,
+   "quarantined": 3,
+   "amount": null
+  },
+  "Invoice": {
+   "rows": 2984,
+   "quarantined": 16,
+   "amount": "70905420.39"
+  },
+  "InvoiceLine": {
+   "rows": 7250,
+   "quarantined": 215,
+   "amount": "69563258.74"
+  },
+  "JournalLine": {
+   "rows": 14261,
+   "quarantined": 329,
+   "amount": "231302020.36"
+  },
+  "PayrollResult": {
+   "rows": 21676,
+   "quarantined": 239,
+   "amount": "32766979.73"
+  },
+  "Position": {
+   "rows": 424,
+   "quarantined": 3,
+   "amount": null
+  },
+  "Supplier": {
+   "rows": 150,
+   "quarantined": 2,
+   "amount": null
+  },
+  "Worker": {
+   "rows": 406,
+   "quarantined": 3,
+   "amount": null
+  },
+  "WorkerExternalIdentifier": {
+   "rows": 241,
+   "quarantined": 8,
+   "amount": null
+  }
+ }
+}
