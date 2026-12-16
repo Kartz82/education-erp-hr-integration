@@ -263,14 +263,14 @@ class Builder:
         taken: set[str] = set()
         for code, rate in sorted(st["scd2_rates"].items()):
             pool = [w for w in eligible if w.number not in taken
-                    and (code not in ("SCD2_JOB_CHANGE", "SCD2_TRANSFER") or w.segments[-1].family in school_fam)]
+                    and (code != "SCD2_TRANSFER" or w.segments[-1].family in school_fam)
+                    and (code != "SCD2_JOB_CHANGE" or w.segments[-1].family == "Teacher")]
             for w in self.rng.sample(pool, max(1, round(rate * len(eligible)))):
                 taken.add(w.number)
                 d, cur = self.change_date(), w.segments[-1]
-                if code == "SCD2_JOB_CHANGE":
-                    fam = "School Support" if cur.family == "Teacher" else "Teacher"
-                    title = COACH_TITLE if fam == "School Support" else JOB["Teacher"][1]
-                    self.change(w, d, code, position=self.new_position(fam, cur.cc, title, ts(d, 8)), family=fam)
+                if code == "SCD2_JOB_CHANGE":  # a teacher becomes an instructional coach and keeps the SIS ID
+                    pos = self.new_position("School Support", cur.cc, COACH_TITLE, ts(d, 8))
+                    self.change(w, d, code, position=pos, family="School Support")
                 elif code == "SCD2_TRANSFER":
                     cc = self.rng.choice([c for c in schools if c != cur.cc])
                     self.change(w, d, code, position=self.new_position(cur.family, cc, JOB[cur.family][1], ts(d, 8)), cc=cc)
